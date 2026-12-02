@@ -27,6 +27,7 @@ export const metadata: Metadata = {
   ],
   verification: {
     yandex: "88f21967427add03",
+     google: "TBQDBUv-eJX4YFVSF_qamtSAHNzv4uS3vRSnEaQ29cs",
   },
   robots: { index: true, follow: true },
   icons: { icon: "/icon.svg" },
