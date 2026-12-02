@@ -6,6 +6,10 @@
   color: v.$white;
   background-color: v.$blue-lagoon;
 
+  @include m.vp-767 {
+    padding: 45px 0 0;
+  }
+
   &__wrapper {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -72,12 +76,12 @@
       object-fit: contain;
 
       @include m.vp-1023 {
-        width: 90px;
+        width: 65px;
         height: auto;
       }
 
       @include m.vp-767 {
-        width: 80px;
+        width: 55px;
         height: auto;
       }
     }

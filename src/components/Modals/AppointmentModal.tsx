@@ -32,8 +32,10 @@ export default function AppointmentModal() {
     };
   }, [isAppointmentOpen, closeAppointment]);
 
-  const handleFormError = () => {
-    setErrorMessage("Не удалось отправить заявку. Пожалуйста, проверьте интернет.");
+   const handleFormError = (message?: string) => {
+    setErrorMessage(
+      message || "Не удалось отправить заявку. Пожалуйста, проверьте интернет."
+    );
   };
 
   const handleFormSuccess = () => {

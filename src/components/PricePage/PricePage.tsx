@@ -83,38 +83,57 @@ export default function PricePage() {
 
                     {/* РАСКРЫВАЮЩАЯСЯ ТАБЛИЦА С КОНТЕНТОМ */}
                     <div
-                      className={styles.table__collapse}
-                      style={{ display: isOpen ? "block" : "none" }}
+                      className={`${styles.table__collapse} ${
+                        isOpen ? styles["table__collapse--open"] : ""
+                      }`}
+                      //className={styles.table__collapse}
+                      // style={{ display: isOpen ? "block" : "none" }}
                     >
-                      <div className={styles.prices__table}>
-                        <table className={styles["prices__table-wrapper"]}>
-                          <thead>
-                            <tr className={styles["prices__table-header"]}>
-                              <th className={styles["prices__table-header-name"]}>
-                                Наименование услуги
-                              </th>
-                              <th className={styles["prices__table-header-sum"]}>
-                                Цена
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {items.map((item, itemIdx) => (
-                              <tr
-                                key={`${categoryObj.key}-${itemIdx}`}
-                                className={styles.prices__row}
-                              >
-                                <td className={styles["prices__table-name"]}>
-                                  {item.name}
-                                </td>
-                                <td className={styles["prices__table-value"]}>
-                                  {item.prefix && <span className={styles["prices__table-prefix"]}>{item.prefix} </span>}
-                                  {item.price}
-                                </td>
+                      <div className={styles["table__collapse-inner"]}>
+                        <div className={styles.prices__table}>
+                          <table className={styles["prices__table-wrapper"]}>
+                            <thead>
+                              <tr className={styles["prices__table-header"]}>
+                                <th
+                                  className={
+                                    styles["prices__table-header-name"]
+                                  }
+                                >
+                                  Наименование услуги
+                                </th>
+                                <th
+                                  className={styles["prices__table-header-sum"]}
+                                >
+                                  Цена
+                                </th>
                               </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                            </thead>
+                            <tbody>
+                              {items.map((item, itemIdx) => (
+                                <tr
+                                  key={`${categoryObj.key}-${itemIdx}`}
+                                  className={styles.prices__row}
+                                >
+                                  <td className={styles["prices__table-name"]}>
+                                    {item.name}
+                                  </td>
+                                  <td className={styles["prices__table-value"]}>
+                                    {item.prefix && (
+                                      <span
+                                        className={
+                                          styles["prices__table-prefix"]
+                                        }
+                                      >
+                                        {item.prefix}{" "}
+                                      </span>
+                                    )}
+                                    {item.price}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
                     </div>
                   </div>

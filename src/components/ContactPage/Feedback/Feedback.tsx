@@ -10,16 +10,16 @@ export default function Feedback() {
 
   const handleFormSuccess = () => {
     triggerSuccess(
-      "Ваше сообщение успешно отправлено! Наши администраторы свяжутся с вами в ближайшее время."
+      "Ваше сообщение успешно отправлено! Наши администраторы свяжутся с вами в ближайшее время.",
     );
   };
 
-  const handleFormError = () => {
+  const handleFormError = (message?: string) => {
     triggerSuccess(
-      "Не удалось отправить сообщение. Пожалуйста, проверьте интернет-соединение или позвоните нам по телефону."
+      message ||
+        "Не удалось отправить сообщение. Пожалуйста, проверьте интернет-соединение или позвоните нам по телефону.",
     );
   };
-
   return (
     <section className={styles.feedback}>
       <div className="container">

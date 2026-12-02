@@ -1,6 +1,6 @@
 "use client";
 
-import { FC } from "react";
+import { FC, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -16,10 +16,12 @@ import Link from "next/link";
 
 interface ContactFormProps {
   onSuccess?: () => void;
-  onError?: () => void;
+  onError?: (message?: string) => void;
 }
 
 export const ContactForm: FC<ContactFormProps> = ({ onSuccess, onError }) => {
+  const [serverError, setServerError] = useState<string | null>(null);
+
   const {
     register,
     handleSubmit,
@@ -33,6 +35,7 @@ export const ContactForm: FC<ContactFormProps> = ({ onSuccess, onError }) => {
       email: "",
       phone: "",
       message: "",
+      website: "",
       acceptTerms: false,
     },
   });
@@ -40,32 +43,47 @@ export const ContactForm: FC<ContactFormProps> = ({ onSuccess, onError }) => {
   const messageValue = watch("message") || "";
 
   const contactMutation = useMutation({
-  mutationFn: async (data: ContactFormValues) => {
+    mutationFn: async (data: ContactFormValues) => {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      if (!response.ok) throw new Error("Ошибка сервера");
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          errorData.error ||
+            "Не получилось отправить заявку, проверьте интернет"
+        );
+      }
+
       return response.json();
     },
     onSuccess() {
+      setServerError(null);
       reset();
       if (onSuccess) onSuccess();
     },
     onError(error: unknown) {
-      if (error instanceof Error) {
-        console.error("Ошибка отправки формы:", error.message);
-      }
-      if (onError) onError();
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Не получилось отправить заявку, проверьте интернет";
+
+      setServerError(message);
+      if (onError) onError(message);
     },
   });
 
   return (
     <form
-      id="k32-appointment-form" 
+      id="k32-appointment-form"
       className={styles["contact-form"]}
-      onSubmit={handleSubmit((data) => contactMutation.mutate(data))}
+      onSubmit={handleSubmit((data) => {
+        setServerError(null);
+        contactMutation.mutate(data);
+      })}
     >
       {/* Поле Имя */}
       <FormField
@@ -81,6 +99,14 @@ export const ContactForm: FC<ContactFormProps> = ({ onSuccess, onError }) => {
           className={stylesInput["custom__contact"]}
           placeholder="Ваше Имя"
           {...register("name")}
+        />
+
+        <input
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          style={{ position: "absolute", left: "-9999px", opacity: 0 }}
+          {...register("website")}
         />
       </FormField>
 
@@ -160,15 +186,18 @@ export const ContactForm: FC<ContactFormProps> = ({ onSuccess, onError }) => {
             className={stylesCheckbox["custom__checkbox-label"]}
           >
             Я согласен на обработку {""}
-              <Link
-                href="/personal-data"
-                prefetch={false}
-                target="_blank"  
-                className={styles["contact-form__agreement-link"] || stylesCheckbox["custom__checkbox-link"]}
-                onClick={(e) => e.stopPropagation()} 
-              >
-                персональных данных
-              </Link>
+            <Link
+              href="/personal-data"
+              prefetch={false}
+              target="_blank"
+              className={
+                styles["contact-form__agreement-link"] ||
+                stylesCheckbox["custom__checkbox-link"]
+              }
+              onClick={(e) => e.stopPropagation()}
+            >
+              персональных данных
+            </Link>
             <Icon
               name="icon-check"
               className={stylesCheckbox["custom__checkbox-icon"]}
@@ -185,6 +214,20 @@ export const ContactForm: FC<ContactFormProps> = ({ onSuccess, onError }) => {
       >
         Отправить сообщение
       </Button>
+
+      {/* Вывод ошибки от сервера (например, о лимите в 15 минут) */}
+      {!onError && serverError && (
+        <p
+          style={{
+            color: "#d93025",
+            fontSize: "14px",
+            marginTop: "10px",
+            gridColumn: "1 / -1",
+          }}
+        >
+          {serverError}
+        </p>
+      )}
     </form>
   );
 };

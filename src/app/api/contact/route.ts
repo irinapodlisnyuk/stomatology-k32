@@ -7,12 +7,58 @@ interface AppointmentRequestBody {
   email: string;
   phone: string;
   message: string;
+  website?: string;
 }
+
+// Простое хранилище в памяти для защиты от флуда (IP -> массив таймстампов)
+const rateLimitMap = new Map<string, number[]>();
+const RATE_LIMIT_WINDOW = 15 * 60 * 1000; // 15 минут
+const MAX_REQUESTS = 3; // Максимум 3 заявки за 15 минут
 
 export async function POST(request: Request) {
   try {
-    const { name, email, phone, message } =
-      (await request.json()) as AppointmentRequestBody;
+    // 1. Защита по частоте запросов (Rate Limiting)
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0] ||
+      request.headers.get("x-real-ip") ||
+      "unknown";
+
+    const now = Date.now();
+    const userTimestamps = rateLimitMap.get(ip) || [];
+    const recentRequests = userTimestamps.filter(
+      (time) => now - time < RATE_LIMIT_WINDOW,
+    );
+
+    if (recentRequests.length >= MAX_REQUESTS) {
+      return NextResponse.json(
+        {
+          error:
+            "Слишком много заявок. Пожалуйста, попробуйте через 15 минут или позвоните нам.",
+        },
+        { status: 429 },
+      );
+    }
+ // Читаем тело запроса ОДИН раз
+    const body = (await request.json()) as AppointmentRequestBody;
+    const { name, email, phone, message, website } = body;
+
+    // 2. Проверка Honeypot-ловушки
+    if (website && website.trim() !== "") {
+      // Имитируем успешную отправку, чтобы бот не искал обходные пути
+      return NextResponse.json({ success: true }, { status: 200 });
+    }
+
+    // 3. Базовая серверная валидация (защита от прямых curl-запросов)
+    if (!name?.trim() || !phone?.trim() || !email?.includes("@")) {
+      return NextResponse.json(
+        { error: "Пожалуйста, корректно заполните обязательные поля." },
+        { status: 400 },
+      );
+    }
+
+    // Записываем успешную попытку в лимитер
+    recentRequests.push(now);
+    rateLimitMap.set(ip, recentRequests);
 
     const transporter = nodemailer.createTransport({
       host: "smtp.gmail.com",

@@ -20,6 +20,7 @@ export const ContactSchema = z.object({
   acceptTerms: z.boolean().refine((val) => val === true, {
     message: "Необходимо согласиться с условиями",
   }),
+  website: z.string().optional(),
 });
 
 export type ContactFormValues = z.infer<typeof ContactSchema>;
