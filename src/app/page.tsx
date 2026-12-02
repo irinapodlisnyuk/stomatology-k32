@@ -25,6 +25,9 @@ export const metadata: Metadata = {
     "стоматология Кабардинка",
     "лечение зубов",
   ],
+  verification: {
+    yandex: "88f21967427add03",
+  },
   robots: { index: true, follow: true },
   icons: { icon: "/icon.svg" },
 };
