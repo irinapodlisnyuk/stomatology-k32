@@ -21,7 +21,15 @@ export default function RootLayout({
       className={`${manrope.variable} ${montserrat.variable} ${poppins.variable}`}
       suppressHydrationWarning
     >
-      <head />
+       <head>
+        <link
+          rel="preload"
+          as="image"
+          href="/image/hero/hero-mob.webp"
+          media="(max-width: 767px)"
+          fetchPriority="high"
+        />
+      </head>
       <body>
         <Providers>
           <div className="root-wrapper">
