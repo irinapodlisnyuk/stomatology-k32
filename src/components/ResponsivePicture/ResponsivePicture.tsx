@@ -21,7 +21,8 @@ export default function ResponsivePicture({
 }: ResponsivePictureProps) {
   const cleanFolder = folder.endsWith("/") ? folder.slice(0, -1) : folder;
 
-  const mob = isHero ? 768 : 360;
+  // const mob = isHero ? 768 : 360;
+  const mob = isHero ? 900 : 450;
   const mob2x = isHero ? 1536 : 720;
 
   const tab = isHero ? 1200 : 500;
