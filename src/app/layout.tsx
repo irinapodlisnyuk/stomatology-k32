@@ -5,9 +5,8 @@ import HeaderComponent from "@/components/Header/Header";
 import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
 import { Providers } from "@/components/context/Providers";
 import { LayoutModals } from "@/components/context/LayoutModals"; // Импортируем модалки
-import {  manrope, montserrat, poppins  } from "@/assets/styles/fonts";
-
-
+import { manrope, montserrat, poppins } from "@/assets/styles/fonts";
+import SnowPromoModal from "@/components/Snow/SnowfallCanvas";
 
 export default function RootLayout({
   children,
@@ -21,7 +20,7 @@ export default function RootLayout({
       className={`${manrope.variable} ${montserrat.variable} ${poppins.variable}`}
       suppressHydrationWarning
     >
-       <head>
+      <head>
         <link
           rel="preload"
           as="image"
@@ -40,6 +39,7 @@ export default function RootLayout({
           </div>
           <ScrollToTop />
           <LayoutModals />
+          <SnowPromoModal />
         </Providers>
       </body>
     </html>
